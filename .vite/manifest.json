@@ -1,0 +1,139 @@
+{
+  "_Icon-Bo9jbUr1.js": {
+    "file": "_next/static/chunks/Icon-Bo9jbUr1.js",
+    "name": "Icon",
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
+  "_arrow-right-4Zk3lPM3.js": {
+    "file": "_next/static/chunks/arrow-right-4Zk3lPM3.js",
+    "name": "arrow-right",
+    "imports": [
+      "app/ui.tsx"
+    ]
+  },
+  "_framework-D_rUT4EX.js": {
+    "file": "_next/static/chunks/framework-D_rUT4EX.js",
+    "name": "framework",
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js"
+    ]
+  },
+  "_navigation-errors-By4dF-Cc.js": {
+    "file": "_next/static/chunks/navigation-errors-By4dF-Cc.js",
+    "name": "navigation-errors",
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
+  "_rolldown-runtime-C60lm6uB.js": {
+    "file": "_next/static/chunks/rolldown-runtime-C60lm6uB.js",
+    "name": "rolldown-runtime"
+  },
+  "app/home-experience.tsx": {
+    "file": "_next/static/chunks/home-experience--dkCsTNZ.js",
+    "name": "home-experience",
+    "src": "app/home-experience.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "app/ui.tsx",
+      "_arrow-right-4Zk3lPM3.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
+  "app/shell.tsx": {
+    "file": "_next/static/chunks/shell-CUqoGvJL.js",
+    "name": "shell",
+    "src": "app/shell.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "virtual:vinext-app-browser-entry",
+      "app/ui.tsx",
+      "_arrow-right-4Zk3lPM3.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
+  "app/shop-pages.tsx": {
+    "file": "_next/static/chunks/shop-pages-DzeklAVa.js",
+    "name": "shop-pages",
+    "src": "app/shop-pages.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "virtual:vinext-app-browser-entry",
+      "app/shell.tsx",
+      "app/ui.tsx",
+      "_arrow-right-4Zk3lPM3.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
+  "app/ui.tsx": {
+    "file": "_next/static/chunks/ui-DrWFGhDW.js",
+    "name": "ui",
+    "src": "app/ui.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_Icon-Bo9jbUr1.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
+  "node_modules/vinext/dist/shims/internal/app-route-prefetch-policy.js": {
+    "file": "_next/static/chunks/app-route-prefetch-policy-CIRsM9k9.js",
+    "name": "app-route-prefetch-policy",
+    "src": "node_modules/vinext/dist/shims/internal/app-route-prefetch-policy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "virtual:vinext-app-browser-entry"
+    ]
+  },
+  "node_modules/vinext/dist/shims/layout-segment-context.js": {
+    "file": "_next/static/chunks/layout-segment-context-Dx79zgEe.js",
+    "name": "layout-segment-context",
+    "src": "node_modules/vinext/dist/shims/layout-segment-context.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "virtual:vinext-app-browser-entry",
+      "_framework-D_rUT4EX.js",
+      "_navigation-errors-By4dF-Cc.js"
+    ]
+  },
+  "node_modules/vinext/dist/shims/streamed-icons.js": {
+    "file": "_next/static/chunks/streamed-icons-D0Q1wsQE.js",
+    "name": "streamed-icons",
+    "src": "node_modules/vinext/dist/shims/streamed-icons.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
+  "virtual:vinext-app-browser-entry": {
+    "file": "_next/static/chunks/index-iDb60i5a.js",
+    "name": "index",
+    "src": "virtual:vinext-app-browser-entry",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_framework-D_rUT4EX.js",
+      "_navigation-errors-By4dF-Cc.js"
+    ],
+    "dynamicImports": [
+      "node_modules/vinext/dist/shims/internal/app-route-prefetch-policy.js",
+      "virtual:vinext-app-browser-entry",
+      "app/ui.tsx",
+      "node_modules/vinext/dist/shims/layout-segment-context.js",
+      "app/shell.tsx",
+      "_Icon-Bo9jbUr1.js",
+      "app/shop-pages.tsx",
+      "node_modules/vinext/dist/shims/streamed-icons.js",
+      "app/home-experience.tsx"
+    ]
+  }
+}
