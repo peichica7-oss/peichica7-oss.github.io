@@ -33,8 +33,20 @@
     "file": "_next/static/chunks/rolldown-runtime-C60lm6uB.js",
     "name": "rolldown-runtime"
   },
+  "app/collab.tsx": {
+    "file": "_next/static/chunks/collab-3hjIALpN.js",
+    "name": "collab",
+    "src": "app/collab.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "app/ui.tsx",
+      "_arrow-right-4Zk3lPM3.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
   "app/home-experience.tsx": {
-    "file": "_next/static/chunks/home-experience--dkCsTNZ.js",
+    "file": "_next/static/chunks/home-experience-CuGP7Ba5.js",
     "name": "home-experience",
     "src": "app/home-experience.tsx",
     "isDynamicEntry": true,
@@ -46,7 +58,7 @@
     ]
   },
   "app/shell.tsx": {
-    "file": "_next/static/chunks/shell-CUqoGvJL.js",
+    "file": "_next/static/chunks/shell-DbiGwTzH.js",
     "name": "shell",
     "src": "app/shell.tsx",
     "isDynamicEntry": true,
@@ -59,7 +71,7 @@
     ]
   },
   "app/shop-pages.tsx": {
-    "file": "_next/static/chunks/shop-pages-DzeklAVa.js",
+    "file": "_next/static/chunks/shop-pages-CrcVVvUW.js",
     "name": "shop-pages",
     "src": "app/shop-pages.tsx",
     "isDynamicEntry": true,
@@ -84,7 +96,7 @@
     ]
   },
   "node_modules/vinext/dist/shims/internal/app-route-prefetch-policy.js": {
-    "file": "_next/static/chunks/app-route-prefetch-policy-CIRsM9k9.js",
+    "file": "_next/static/chunks/app-route-prefetch-policy-B3PK43IF.js",
     "name": "app-route-prefetch-policy",
     "src": "node_modules/vinext/dist/shims/internal/app-route-prefetch-policy.js",
     "isDynamicEntry": true,
@@ -93,7 +105,7 @@
     ]
   },
   "node_modules/vinext/dist/shims/layout-segment-context.js": {
-    "file": "_next/static/chunks/layout-segment-context-Dx79zgEe.js",
+    "file": "_next/static/chunks/layout-segment-context-avy5n3eH.js",
     "name": "layout-segment-context",
     "src": "node_modules/vinext/dist/shims/layout-segment-context.js",
     "isDynamicEntry": true,
@@ -105,7 +117,7 @@
     ]
   },
   "node_modules/vinext/dist/shims/streamed-icons.js": {
-    "file": "_next/static/chunks/streamed-icons-D0Q1wsQE.js",
+    "file": "_next/static/chunks/streamed-icons-DakMrjCB.js",
     "name": "streamed-icons",
     "src": "node_modules/vinext/dist/shims/streamed-icons.js",
     "isDynamicEntry": true,
@@ -115,7 +127,7 @@
     ]
   },
   "virtual:vinext-app-browser-entry": {
-    "file": "_next/static/chunks/index-iDb60i5a.js",
+    "file": "_next/static/chunks/index-DT7_B17u.js",
     "name": "index",
     "src": "virtual:vinext-app-browser-entry",
     "isEntry": true,
@@ -133,6 +145,7 @@
       "_Icon-Bo9jbUr1.js",
       "app/shop-pages.tsx",
       "node_modules/vinext/dist/shims/streamed-icons.js",
+      "app/collab.tsx",
       "app/home-experience.tsx"
     ]
   }
