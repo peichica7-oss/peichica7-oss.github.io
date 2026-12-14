@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mirage 2.0 contribution analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+:root {
+  --font-anthropic-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-anthropic-serif: "Source Serif 4", Georgia, serif;
+  --color-bg: #f9f9f9; --color-panel: #ffffff; --color-fg: #191919; --color-fg-muted: #666666;
+  --color-border-line: #e3e3e3; --color-warn: #d28e05; --color-bad: #dc3c3d; --color-ok: #006c10;
+  --cds-font-size-caption: 12.5px; --cds-font-size-body: 14.5px; --cds-font-size-heading: 17px; --cds-font-size-title: 30px;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 22px; --cds-gap-xl: 32px;
+  --cds-pad-sm: 8px; --cds-pad-md: 14px; --cds-pad-lg: 20px; --cds-radius: 10px;
+  --cds-surface-popover: #ffffff; --cds-border: #d6d6d6; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12);
+  --cds-text-secondary: #666666; --cds-chart-grid: #e7e7e7; --cds-chart-axis: #c2c2c2;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --color-bg: #0b0b0b; --color-panel: #191919; --color-fg: #efefef; --color-fg-muted: #9c9c9c;
+  --color-border-line: #303030; --color-bad: #eb6263; --color-ok: #53c556;
+  --cds-surface-popover: #232323; --cds-border: #3a3a3a; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5);
+  --cds-text-secondary: #9c9c9c; --cds-chart-grid: #303030; --cds-chart-axis: #474747;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --color-bg: #0b0b0b; --color-panel: #191919; --color-fg: #efefef; --color-fg-muted: #9c9c9c;
+  --color-border-line: #303030; --color-bad: #eb6263; --color-ok: #53c556;
+  --cds-surface-popover: #232323; --cds-border: #3a3a3a; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5);
+  --cds-text-secondary: #9c9c9c; --cds-chart-grid: #303030; --cds-chart-axis: #474747;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; color-scheme: dark; }
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
+body { font-family: var(--font-anthropic-sans); line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 16px 48px; }
+code { font-size: .92em; }
+.m2 .lede b, .m2 .note b[data-draw] { font-variant-numeric: tabular-nums; }
+.foot { margin-top: 28px; color: var(--color-fg-muted); font-size: 12.5px; }
+@media (max-width: 420px) { .m2 .grid2 { grid-template-columns: 1fr; } :root { --cds-font-size-title: 25px; } }
+</style>
+<script>
+window.DASH_DATA = {"people": [{"person": "Alex", "github": "peichica7-oss", "prs_opened": 1055, "prs_merged": 1001, "prs_closed_unmerged": 43, "prs_open": 11, "merge_rate_pct": 94.9, "agent_branch_prs": 939, "human_branch_prs": 116, "agent_branch_pct": 89.0, "code_lines_added": 370319, "test_lines_added": 545521, "migration_lines_added": 104211, "doc_lines_added": 245998, "lines_written": 1020051, "lines_deleted": 207320, "test_share_pct": 59.6, "lines_surviving": 771407, "survival_pct": 75.6, "code_surviving": 294724, "tests_surviving": 373653, "migrations_surviving": 103030, "docs_surviving": 187183, "test_cases_current": 7722, "test_cases_added": 22328, "migration_files_added": 370, "merges_performed": 1076, "reviews_given": 73, "reviews_on_others": 44, "approvals_given": 13, "changes_requested": 6, "issues_opened": 36, "active_days": 77, "first_pr": "2026-08-11", "last_pr": "2026-12-14", "median_pr_lines": 867}, {"person": "Denis", "github": "Portfeila", "prs_opened": 109, "prs_merged": 100, "prs_closed_unmerged": 8, "prs_open": 1, "merge_rate_pct": 91.7, "agent_branch_prs": 23, "human_branch_prs": 86, "agent_branch_pct": 21.1, "code_lines_added": 93305, "test_lines_added": 97698, "migration_lines_added": 49043, "doc_lines_added": 67712, "lines_written": 240046, "lines_deleted": 15937, "test_share_pct": 51.1, "lines_surviving": 215920, "survival_pct": 89.9, "code_surviving": 77744, "tests_surviving": 89154, "migrations_surviving": 49022, "docs_surviving": 64088, "test_cases_current": 2523, "test_cases_added": 3699, "migration_files_added": 56, "merges_performed": 58, "reviews_given": 27, "reviews_on_others": 9, "approvals_given": 6, "changes_requested": 3, "issues_opened": 4, "active_days": 42, "first_pr": "2026-08-11", "last_pr": "2026-12-13", "median_pr_lines": 1481.5}, {"person": "Hristo", "github": "hristo000", "prs_opened": 39, "prs_merged": 22, "prs_closed_unmerged": 17, "prs_open": 0, "merge_rate_pct": 56.4, "agent_branch_prs": 0, "human_branch_prs": 39, "agent_branch_pct": 0.0, "code_lines_added": 12347, "test_lines_added": 18541, "migration_lines_added": 8032, "doc_lines_added": 6185, "lines_written": 38920, "lines_deleted": 1392, "test_share_pct": 60.0, "lines_surviving": 34539, "survival_pct": 88.7, "code_surviving": 11196, "tests_surviving": 15311, "migrations_surviving": 8032, "docs_surviving": 5787, "test_cases_current": 193, "test_cases_added": 744, "migration_files_added": 27, "merges_performed": 1, "reviews_given": 0, "reviews_on_others": 0, "approvals_given": 0, "changes_requested": 0, "issues_opened": 9, "active_days": 10, "first_pr": "2026-08-26", "last_pr": "2026-11-09", "median_pr_lines": 1847.5}, {"person": "Bot", "github": "business-hq-deploy-bot-test", "prs_opened": 28, "prs_merged": 12, "prs_closed_unmerged": 4, "prs_open": 12, "merge_rate_pct": 42.9, "agent_branch_prs": 27, "human_branch_prs": 1, "agent_branch_pct": 96.4, "code_lines_added": 0, "test_lines_added": 20905, "migration_lines_added": 0, "doc_lines_added": 4848, "lines_written": 20905, "lines_deleted": 0, "test_share_pct": 100.0, "lines_surviving": 20901, "survival_pct": 100.0, "code_surviving": 0, "tests_surviving": 20901, "migrations_surviving": 0, "docs_surviving": 4836, "test_cases_current": 10, "test_cases_added": 12, "migration_files_added": 0, "merges_performed": 0, "reviews_given": 0, "reviews_on_others": 0, "approvals_given": 0, "changes_requested": 0, "issues_opened": 0, "active_days": 1, "first_pr": "2026-12-09", "last_pr": "2026-12-11", "median_pr_lines": 1854.5}], "shares": [{"metric": "Pull requests merged", "total": 1135, "note": "Merged PRs opened from each GitHub account", "Alex": 88.2, "Denis": 8.8, "Hristo": 1.9, "Bot": 1.1}, {"metric": "Lines written", "total": 1319922, "note": "Code + test + migration lines added on main (legacy Mirage import, data and lockfiles excluded)", "Alex": 77.3, "Denis": 18.2, "Hristo": 2.9, "Bot": 1.6}, {"metric": "Lines in today's code", "total": 1042767, "note": "Code + test + migration lines on main today, by who last wrote them (git blame)", "Alex": 74.0, "Denis": 20.7, "Hristo": 3.3, "Bot": 2.0}, {"metric": "Test cases in today's code", "total": 10448, "note": "test()/it() cases on main today, by who wrote the line", "Alex": 73.9, "Denis": 24.1, "Hristo": 1.8, "Bot": 0.1}, {"metric": "Migrations added", "total": 453, "note": "New SQL migration files", "Alex": 81.7, "Denis": 12.4, "Hristo": 6.0, "Bot": 0.0}, {"metric": "Merges performed", "total": 1135, "note": "Who pressed merge, on anyone's PR", "Alex": 94.8, "Denis": 5.1, "Hristo": 0.1, "Bot": 0.0}, {"metric": "Active days", "total": 130, "note": "Distinct days with a commit landing on main", "Alex": 59.2, "Denis": 32.3, "Hristo": 7.7, "Bot": 0.8}], "weekly": [{"week": "2026-08-10", "Alex": 4, "Denis": 6, "Hristo": 0, "Bot": 0}, {"week": "2026-08-17", "Alex": 0, "Denis": 2, "Hristo": 0, "Bot": 0}, {"week": "2026-08-24", "Alex": 0, "Denis": 1, "Hristo": 1, "Bot": 0}, {"week": "2026-08-31", "Alex": 1, "Denis": 3, "Hristo": 0, "Bot": 0}, {"week": "2026-09-07", "Alex": 19, "Denis": 2, "Hristo": 0, "Bot": 0}, {"week": "2026-09-14", "Alex": 0, "Denis": 4, "Hristo": 4, "Bot": 0}, {"week": "2026-09-21", "Alex": 4, "Denis": 2, "Hristo": 4, "Bot": 0}, {"week": "2026-09-28", "Alex": 15, "Denis": 6, "Hristo": 0, "Bot": 0}, {"week": "2026-10-05", "Alex": 8, "Denis": 0, "Hristo": 3, "Bot": 0}, {"week": "2026-10-12", "Alex": 50, "Denis": 13, "Hristo": 0, "Bot": 0}, {"week": "2026-10-19", "Alex": 41, "Denis": 8, "Hristo": 2, "Bot": 0}, {"week": "2026-10-26", "Alex": 37, "Denis": 3, "Hristo": 0, "Bot": 0}, {"week": "2026-11-02", "Alex": 104, "Denis": 22, "Hristo": 5, "Bot": 0}, {"week": "2026-11-09", "Alex": 108, "Denis": 13, "Hristo": 3, "Bot": 0}, {"week": "2026-11-16", "Alex": 162, "Denis": 3, "Hristo": 0, "Bot": 0}, {"week": "2026-11-23", "Alex": 160, "Denis": 2, "Hristo": 0, "Bot": 0}, {"week": "2026-11-30", "Alex": 52, "Denis": 0, "Hristo": 0, "Bot": 0}, {"week": "2026-12-07", "Alex": 221, "Denis": 9, "Hristo": 0, "Bot": 12}, {"week": "2026-12-14", "Alex": 15, "Denis": 1, "Hristo": 0, "Bot": 0}], "monthly": [{"month": "2026-08", "Alex": 6668, "Denis": 15476, "Hristo": 0, "Bot": 0}, {"month": "2026-09", "Alex": 64852, "Denis": 28802, "Hristo": 21141, "Bot": 0}, {"month": "2026-10", "Alex": 286240, "Denis": 150255, "Hristo": 6348, "Bot": 0}, {"month": "2026-11", "Alex": 451328, "Denis": 42066, "Hristo": 11431, "Bot": 0}, {"month": "2026-12", "Alex": 210963, "Denis": 3447, "Hristo": 0, "Bot": 20905}], "components": [{"component": "services/api", "lines": 502919, "Alex": 380104, "Denis": 96804, "Hristo": 7559, "Bot": 18267, "Alex_pct": 75.6, "Denis_pct": 19.2, "Hristo_pct": 1.5, "Bot_pct": 3.6}, {"component": "apps/accountant-portal", "lines": 218928, "Alex": 175868, "Denis": 41430, "Hristo": 914, "Bot": 21, "Alex_pct": 80.3, "Denis_pct": 18.9, "Hristo_pct": 0.4, "Bot_pct": 0.0}, {"component": "services/accounting-database", "lines": 173686, "Alex": 107258, "Denis": 50590, "Hristo": 15784, "Bot": 54, "Alex_pct": 61.8, "Denis_pct": 29.1, "Hristo_pct": 9.1, "Bot_pct": 0.0}, {"component": "apps/client-portal", "lines": 24744, "Alex": 16609, "Denis": 7727, "Hristo": 408, "Bot": 0, "Alex_pct": 67.1, "Denis_pct": 31.2, "Hristo_pct": 1.6, "Bot_pct": 0.0}, {"component": "scripts/speed-test", "lines": 23473, "Alex": 23473, "Denis": 0, "Hristo": 0, "Bot": 0, "Alex_pct": 100.0, "Denis_pct": 0.0, "Hristo_pct": 0.0, "Bot_pct": 0.0}, {"component": "packages/postgres-workspace", "lines": 23035, "Alex": 20456, "Denis": 2275, "Hristo": 304, "Bot": 0, "Alex_pct": 88.8, "Denis_pct": 9.9, "Hristo_pct": 1.3, "Bot_pct": 0.0}, {"component": "packages/contracts", "lines": 22623, "Alex": 14605, "Denis": 5740, "Hristo": 27, "Bot": 2251, "Alex_pct": 64.6, "Denis_pct": 25.4, "Hristo_pct": 0.1, "Bot_pct": 10.0}, {"component": "packages/ui", "lines": 18641, "Alex": 15473, "Denis": 2878, "Hristo": 160, "Bot": 0, "Alex_pct": 83.0, "Denis_pct": 15.4, "Hristo_pct": 0.9, "Bot_pct": 0.0}, {"component": "infra/staging", "lines": 11330, "Alex": 7689, "Denis": 3568, "Hristo": 0, "Bot": 70, "Alex_pct": 67.9, "Denis_pct": 31.5, "Hristo_pct": 0.0, "Bot_pct": 0.6}, {"component": "services/payroll", "lines": 10066, "Alex": 587, "Denis": 67, "Hristo": 9279, "Bot": 133, "Alex_pct": 5.8, "Denis_pct": 0.7, "Hristo_pct": 92.2, "Bot_pct": 1.3}, {"component": "infra/supabase", "lines": 7559, "Alex": 3954, "Denis": 3516, "Hristo": 66, "Bot": 23, "Alex_pct": 52.3, "Denis_pct": 46.5, "Hristo_pct": 0.9, "Bot_pct": 0.3}, {"component": "scripts/mutation", "lines": 3187, "Alex": 3187, "Denis": 0, "Hristo": 0, "Bot": 0, "Alex_pct": 100.0, "Denis_pct": 0.0, "Hristo_pct": 0.0, "Bot_pct": 0.0}, {"component": "infra/selfhost", "lines": 1712, "Alex": 615, "Denis": 1097, "Hristo": 0, "Bot": 0, "Alex_pct": 35.9, "Denis_pct": 64.1, "Hristo_pct": 0.0, "Bot_pct": 0.0}, {"component": "scripts/mirage-seed", "lines": 1287, "Alex": 1287, "Denis": 0, "Hristo": 0, "Bot": 0, "Alex_pct": 100.0, "Denis_pct": 0.0, "Hristo_pct": 0.0, "Bot_pct": 0.0}], "work": [{"person": "Alex", "stream": "SPEED-S", "merged_prs": 66}, {"person": "Alex", "stream": "AUD", "merged_prs": 62}, {"person": "Alex", "stream": "M", "merged_prs": 46}, {"person": "Alex", "stream": "LAYOUT", "merged_prs": 46}, {"person": "Alex", "stream": "NATIVE-A", "merged_prs": 33}, {"person": "Alex", "stream": "SPEED-P", "merged_prs": 29}, {"person": "Alex", "stream": "ULTRA", "merged_prs": 29}, {"person": "Alex", "stream": "TEST", "merged_prs": 29}, {"person": "Denis", "stream": "NATIVE-D", "merged_prs": 15}, {"person": "Denis", "stream": "AUD", "merged_prs": 14}, {"person": "Denis", "stream": "BS", "merged_prs": 11}, {"person": "Denis", "stream": "UI-FIX", "merged_prs": 9}, {"person": "Denis", "stream": "FIX-UI", "merged_prs": 5}, {"person": "Denis", "stream": "ULTRA", "merged_prs": 5}, {"person": "Denis", "stream": "PC-D", "merged_prs": 4}, {"person": "Hristo", "stream": "AUD", "merged_prs": 7}, {"person": "Hristo", "stream": "BS", "merged_prs": 6}, {"person": "Hristo", "stream": "OCT", "merged_prs": 3}, {"person": "Bot", "stream": "TEST", "merged_prs": 12}], "branches": [{"person": "Alex", "claude": 850, "codex": 89, "alex": 63, "lead": 40, "hristo": 13, "other": 0}, {"person": "Denis", "claude": 15, "codex": 8, "alex": 0, "lead": 86, "hristo": 0, "other": 0}, {"person": "Hristo", "claude": 0, "codex": 0, "alex": 0, "lead": 0, "hristo": 39, "other": 0}, {"person": "Bot", "claude": 27, "codex": 0, "alex": 0, "lead": 0, "hristo": 0, "other": 1}]};
+window.dash = (function () {
+  var draws = [];
+  return {
+    colors: ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'],
+    data: function (id) { var d = window.DASH_DATA[id]; return d ? { status: 'ok', data: d } : { status: 'missing', data: [] }; },
+    draw: function (name, fn) { draws.push([name, fn]); },
+    _run: function () { draws.forEach(function (x) { document.querySelectorAll('[data-draw="' + x[0] + '"]').forEach(function (el) { x[1](el); }); }); }
+  };
+})();
+</script>
+</head>
+<body>
+<div class="wrap">
+<style>
+.m2 { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.m2 h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); }
+.m2 h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.m2 .lede { font-size: var(--cds-font-size-body); max-width: 70ch; margin: 0 0 var(--cds-gap-md); }
+.m2 .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.m2 .note { border-left: 3px solid var(--color-warn); padding: var(--cds-pad-sm) var(--cds-pad-md); background: var(--color-panel); border-radius: var(--cds-radius); max-width: 80ch; margin: 0 0 var(--cds-gap-lg); font-size: var(--cds-font-size-body); }
+.m2 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
+.m2 .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); margin-bottom: var(--cds-gap-lg); min-width: 0; }
+.m2 .tile .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; display: block; margin: var(--cds-gap-xs) 0; }
+.m2 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: var(--cds-gap-lg); }
+.m2 .grid2 > .card { margin-bottom: 0; }
+.m2 .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); margin: var(--cds-gap-sm) 0 var(--cds-gap-md); font-size: var(--cds-font-size-caption); }
+.m2 .legend span { display: inline-flex; align-items: center; gap: 6px; }
+.m2 .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.m2 .srow { margin: 0 0 var(--cds-gap-md); }
+.m2 .slabel { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-body); margin-bottom: 4px; flex-wrap: wrap; }
+.m2 .sbar { display: flex; gap: 2px; height: 18px; position: relative; }
+.m2 .sbar > div { height: 100%; border-radius: 4px; min-width: 2px; cursor: default; }
+.m2 .svals { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.m2 .chartbox { position: relative; min-height: 240px; }
+.m2 .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 5; font-variant-numeric: tabular-nums; }
+.m2 .axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.m2 .axis path, .m2 .axis line { stroke: var(--cds-chart-axis); }
+.m2 .gridl line { stroke: var(--cds-chart-grid); }
+.m2 .gridl path { display: none; }
+.m2 .tw { overflow-x: auto; }
+.m2 table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+.m2 th, .m2 td { padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+.m2 th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); vertical-align: bottom; white-space: normal; min-width: 70px; }
+.m2 th:first-child, .m2 td:first-child { text-align: left; }
+.m2 .streams { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--cds-gap-md); }
+.m2 .streams ol { margin: var(--cds-gap-xs) 0 0; padding-left: 1.4em; font-size: var(--cds-font-size-body); }
+.m2 details { margin-top: var(--cds-gap-lg); font-size: var(--cds-font-size-body); max-width: 85ch; }
+.m2 details li { margin-bottom: 6px; }
+.m2 .err { color: var(--color-bad); font-size: var(--cds-font-size-body); }
+</style>
+
+<div class="m2">
+  <h1 id="title">Mirage 2.0: who built what</h1>
+  <p class="lede" id="takeaway">Alex's account opened <b data-draw="s-prs-alex" data-source="shares" data-field="Alex" data-where="metric=Pull requests merged">—</b>% of merged pull requests and wrote <b data-draw="s-surv-alex" data-source="shares" data-field="Alex" data-where="metric=Lines in today's code">—</b>% of the code, tests and migrations on <code>main</code> today. Denis wrote <b data-draw="s-surv-denis" data-source="shares" data-field="Denis" data-where="metric=Lines in today's code">—</b>% and Hristo <b data-draw="s-surv-hristo" data-source="shares" data-field="Hristo" data-where="metric=Lines in today's code">—</b>%. GitHub repository <code>Portfeila/Brainstorm</code>, 11 August – 14 December 2026.</p>
+
+  <p class="note" id="caveat"><b>Read this first:</b> each line is credited to the GitHub account that opened its pull request. <b data-draw="agent-pct" data-source="people" data-field="agent_branch_pct" data-where="person=Alex">—</b>% of the PRs from Alex's account came from AI-agent branches (<code>claude/</code>, <code>codex/</code>). Hristo's lane-H work items (NATIVE-H01–H10) and part of Denis's lane-D items were also opened from Alex's account, so they count toward Alex here. These figures measure what each account submitted, not how much effort each person put in.</p>
+
+  <div class="tiles" id="kpis">
+    <div class="card tile" id="kpi-prs" data-embeddable><span class="muted">Pull requests merged</span><span class="big" data-draw="k-prs" data-source="shares" data-field="total" data-where="metric=Pull requests merged">—</span><span class="muted">of 1,231 opened</span></div>
+    <div class="card tile" id="kpi-lines" data-embeddable><span class="muted">Lines in today's code</span><span class="big" data-draw="k-lines" data-source="shares" data-field="total" data-where="metric=Lines in today's code">—</span><span class="muted">code + tests + migrations on <code>main</code></span></div>
+    <div class="card tile" id="kpi-tests" data-embeddable><span class="muted">Test cases on <code>main</code></span><span class="big" data-draw="k-tests" data-source="shares" data-field="total" data-where="metric=Test cases in today's code">—</span><span class="muted"><code>test(…)</code> / <code>it(…)</code> cases</span></div>
+    <div class="card tile" id="kpi-mig" data-embeddable><span class="muted">Database migrations added</span><span class="big" data-draw="k-mig" data-source="shares" data-field="total" data-where="metric=Migrations added">—</span><span class="muted">SQL migration files</span></div>
+  </div>
+
+  <div class="card" id="shares-card" data-embeddable data-source="shares">
+    <h2 id="shares-h">Each person's share, by measure</h2>
+    <div class="muted">Each bar adds to 100%. Point at a segment for its value.</div>
+    <div class="legend" id="legend-shares"><span><i class="sw" data-p="0"></i>Alex</span><span><i class="sw" data-p="1"></i>Denis</span><span><i class="sw" data-p="2"></i>Hristo</span><span><i class="sw" data-p="3"></i>Bot (TEST series, merged by Alex)</span></div>
+    <div data-draw="shares" style="min-height:420px"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" id="weekly-card" data-embeddable data-source="weekly">
+      <h2 id="weekly-h">Merged pull requests per week</h2>
+      <div class="legend"><span><i class="sw" data-p="0"></i>Alex</span><span><i class="sw" data-p="1"></i>Denis</span><span><i class="sw" data-p="2"></i>Hristo</span><span><i class="sw" data-p="3"></i>Bot</span></div>
+      <div class="chartbox" data-draw="weekly"></div>
+    </div>
+    <div class="card" id="monthly-card" data-embeddable data-source="monthly">
+      <h2 id="monthly-h">Lines of code, tests and migrations written per month</h2>
+      <div class="legend"><span><i class="sw" data-p="0"></i>Alex</span><span><i class="sw" data-p="1"></i>Denis</span><span><i class="sw" data-p="2"></i>Hristo</span><span><i class="sw" data-p="3"></i>Bot</span></div>
+      <div class="chartbox" data-draw="monthly"></div>
+    </div>
+  </div>
+  <div style="height: var(--cds-gap-lg)"></div>
+
+  <div class="card" id="prs-card" data-embeddable>
+    <h2 id="prs-h">Pull requests and review</h2>
+    <div class="muted">"AI-agent branches" are PRs from <code>claude/</code> or <code>codex/</code> branches. Reviews are GitHub review submissions; most reviews in this project are written into the PR text instead.</div>
+    <div class="tw"><table data-source="people" data-row-key="person">
+      <thead><tr><th data-field="person">Person</th><th data-field="github">GitHub account</th><th data-field="prs_opened">Opened</th><th data-field="prs_merged">Merged</th><th data-field="prs_closed_unmerged">Closed unmerged</th><th data-field="prs_open">Still open</th><th data-field="merge_rate_pct">Merge rate %</th><th data-field="agent_branch_prs">From AI-agent branches</th><th data-field="agent_branch_pct">AI-agent %</th><th data-field="median_pr_lines">Median PR size (lines)</th><th data-field="merges_performed">Merges they performed</th><th data-field="reviews_given">Reviews given</th><th data-field="approvals_given">Approvals</th><th data-field="changes_requested">Changes requested</th><th data-field="issues_opened">Issues opened</th><th data-field="active_days">Active days</th><th data-field="first_pr">First PR</th><th data-field="last_pr">Last PR</th></tr></thead>
+      <tbody data-draw="t-prs"></tbody>
+    </table></div>
+  </div>
+
+  <div class="card" id="code-card" data-embeddable>
+    <h2 id="code-h">What each person wrote: code, tests and migrations</h2>
+    <div class="muted">"Written" counts lines added on <code>main</code>. "Today" counts the lines still there now, by who last changed them. Survival = today ÷ written. Test share = test lines ÷ (code + test lines).</div>
+    <div class="tw"><table data-source="people" data-row-key="person">
+      <thead><tr><th data-field="person">Person</th><th data-field="code_lines_added">Code written</th><th data-field="test_lines_added">Test lines written</th><th data-field="migration_lines_added">Migration lines written</th><th data-field="doc_lines_added">Doc lines written</th><th data-field="test_share_pct">Test share %</th><th data-field="lines_surviving">Lines today</th><th data-field="survival_pct">Survival %</th><th data-field="code_surviving">Code today</th><th data-field="tests_surviving">Test lines today</th><th data-field="migrations_surviving">Migrations today</th><th data-field="docs_surviving">Docs today</th><th data-field="test_cases_current">Test cases today</th><th data-field="test_cases_added">Test cases ever written</th><th data-field="migration_files_added">Migration files</th></tr></thead>
+      <tbody data-draw="t-code"></tbody>
+    </table></div>
+  </div>
+
+  <div class="card" id="components-card" data-embeddable data-source="components">
+    <h2 id="components-h">What Mirage 2.0 is made of, and who wrote each part</h2>
+    <div class="muted">Lines on <code>main</code> today per component (code, tests and migrations; data and docs excluded), split by who last wrote them.</div>
+    <div class="legend"><span><i class="sw" data-p="0"></i>Alex</span><span><i class="sw" data-p="1"></i>Denis</span><span><i class="sw" data-p="2"></i>Hristo</span><span><i class="sw" data-p="3"></i>Bot</span></div>
+    <div data-draw="components" style="min-height:500px"></div>
+  </div>
+
+  <div class="card" id="branches-card" data-embeddable>
+    <h2 id="branches-h">How the pull requests were made: branch type per account</h2>
+    <div class="tw"><table data-source="branches" data-row-key="person">
+      <thead><tr><th data-field="person">Person</th><th data-field="claude"><code>claude/</code> (Claude Code)</th><th data-field="codex"><code>codex/</code> (Codex)</th><th data-field="alex"><code>alex/</code> (lane A)</th><th data-field="lead"><code>lead/</code> (lane D)</th><th data-field="hristo"><code>hristo/</code> (lane H)</th><th data-field="other">Other</th></tr></thead>
+      <tbody data-draw="t-branches"></tbody>
+    </table></div>
+  </div>
+
+  <div class="card" id="streams-card" data-embeddable data-source="work">
+    <h2 id="streams-h">Most frequent work streams (merged PRs by title prefix)</h2>
+    <div class="streams" data-draw="streams"></div>
+  </div>
+
+  <details id="method">
+    <summary>How these numbers were measured, and their limits</summary>
+    <ul>
+      <li><b>Source:</b> the GitHub API (all 1,231 pull requests and 49 issues of <code>Portfeila/Brainstorm</code>) and the git history of <code>main</code> (1,143 first-parent commits), read on 14 December 2026.</li>
+      <li><b>People:</b> Alex = <code>peichica7-oss</code>, Denis = <code>Portfeila</code>, Hristo = <code>hristo000</code>. Each commit on <code>main</code> is credited to the author of the PR that merged it. "Bot" is <code>business-hq-deploy-bot-test</code>: 28 PRs, all in Alex's TEST series and all merged by Alex.</li>
+      <li><b>Agents and shared machines:</b> 939 of Alex's 1,055 PRs came from <code>claude/</code> or <code>codex/</code> branches. In the 53 <code>lead/</code> and <code>hristo/</code> PRs opened from Alex's account, the commits were made under local identities ("AT", "Камелия Стефанова", "trial"); only 6 commits were Hristo's own. Lane ownership in the NATIVE plan and the opening account are different things.</li>
+      <li><b>Excluded:</b> the legacy Mirage source tree (<code>Accounting-dev/</code>, 1.86 million lines imported in PR #22 and removed in PR #460), lockfiles, and data files (JSON, XML, CSV, PDF, XLSX, MT940). Seven direct pushes by "trial" on 10 November (1,505 lines) are left out of the shares (0.1%).</li>
+      <li><b>Categories:</b> tests = files under <code>tests/</code>, <code>test/</code>, <code>fixtures/</code> or named <code>*.test.*</code>/<code>*.spec.*</code>; migrations = <code>*.sql</code> under <code>migrations/</code>; code = remaining source files (TypeScript, JavaScript, SQL, CSS, shell, etc.); docs = Markdown and <code>docs/</code>.</li>
+      <li><b>Lines today</b> come from <code>git blame --first-parent</code>, so a line moved or reformatted counts for whoever moved it. Lines are not effort: a generated reference table and a hand-written posting rule weigh the same.</li>
+      <li><b>Active days</b> are the distinct days on which each person's work landed on <code>main</code>; the shares are of person-days.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function () {
+  var P = ['Alex', 'Denis', 'Hristo', 'Bot'];
+  window.m2P = P;
+  window.m2C = function (i) { return dash.colors[i % dash.colors.length]; };
+  document.querySelectorAll('.m2 .sw[data-p]').forEach(function (el) { el.style.background = window.m2C(+el.getAttribute('data-p')); });
+  window.m2fmt = d3.format(',');
+  window.m2short = function (v) { return v >= 1e6 ? d3.format('.2f')(v / 1e6) + 'M' : v >= 1e4 ? d3.format('.0f')(v / 1e3) + 'K' : d3.format(',')(v); };
+  window.m2row = function (id, key, val) {
+    var r = dash.data(id); if (r.status !== 'ok') return null;
+    return r.data.find(function (d) { return d[key] === val; }) || null;
+  };
+  window.m2tip = function (box) {
+    var t = box.querySelector(':scope > .tip');
+    if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; box.appendChild(t); }
+    return {
+      show: function (lines, ev) {
+        t.replaceChildren(); lines.forEach(function (l, i) { var d = document.createElement('div'); d.textContent = l; if (i === 0) d.style.fontWeight = '600'; t.appendChild(d); });
+        t.hidden = false;
+        var b = box.getBoundingClientRect(), x = ev.clientX - b.left + 12, y = ev.clientY - b.top + 12;
+        var tw = t.offsetWidth; if (x + tw > b.width) x = Math.max(0, ev.clientX - b.left - tw - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide: function () { t.hidden = true; }
+    };
+  };
+})();
+</script>
+
+<script>
+// Numbers in sentences and tiles
+(function () {
+  function txt(name, id, key, val, field, f) {
+    dash.draw(name, function (el) {
+      var r = window.m2row(id, key, val);
+      el.classList.remove('dash-skeleton');
+      el.textContent = r ? (f ? f(r[field]) : String(r[field])) : '—';
+    });
+  }
+  var pct = function (v) { return d3.format('.1f')(+v); };
+  txt('s-prs-alex', 'shares', 'metric', 'Pull requests merged', 'Alex', pct);
+  txt('s-surv-alex', 'shares', 'metric', "Lines in today's code", 'Alex', pct);
+  txt('s-surv-denis', 'shares', 'metric', "Lines in today's code", 'Denis', pct);
+  txt('s-surv-hristo', 'shares', 'metric', "Lines in today's code", 'Hristo', pct);
+  txt('agent-pct', 'people', 'person', 'Alex', 'agent_branch_pct', pct);
+  txt('k-prs', 'shares', 'metric', 'Pull requests merged', 'total', window.m2fmt);
+  txt('k-lines', 'shares', 'metric', "Lines in today's code", 'total', function (v) { return window.m2short(+v); });
+  txt('k-tests', 'shares', 'metric', 'Test cases in today\'s code', 'total', window.m2fmt);
+  txt('k-mig', 'shares', 'metric', 'Migrations added', 'total', window.m2fmt);
+})();
+</script>
+
+<script>
+// 100% stacked bars built from HTML (labels wrap at any width)
+(function () {
+  function stack(el, rows, label, sub, pctKey, unit) {
+    var tip = window.m2tip(el);
+    el.querySelectorAll(':scope > .srow').forEach(function (n) { n.remove(); });
+    rows.forEach(function (r) {
+      var row = document.createElement('div'); row.className = 'srow';
+      var lab = document.createElement('div'); lab.className = 'slabel';
+      var a = document.createElement('span'); a.textContent = label(r);
+      var b = document.createElement('span'); b.className = 'muted'; b.textContent = sub(r);
+      lab.append(a, b);
+      var bar = document.createElement('div'); bar.className = 'sbar';
+      bar.setAttribute('role', 'img');
+      var vals = [];
+      window.m2P.forEach(function (p, i) {
+        var v = +r[pctKey(p)] || 0; vals.push(p + ' ' + d3.format('.1f')(v) + '%');
+        if (v <= 0) return;
+        var s = document.createElement('div'); s.style.flex = v + ' 0 0'; s.style.background = window.m2C(i);
+        s.addEventListener('pointermove', function (ev) { tip.show([label(r), p + ': ' + d3.format('.1f')(v) + '%' + unit(r, p)], ev); });
+        s.addEventListener('pointerleave', tip.hide);
+        bar.appendChild(s);
+      });
+      bar.setAttribute('aria-label', label(r) + ': ' + vals.join(', '));
+      var v2 = document.createElement('div'); v2.className = 'svals'; v2.textContent = vals.join(' · ');
+      row.append(lab, bar, v2);
+      el.insertBefore(row, el.querySelector(':scope > .tip'));
+    });
+  }
+  function fail(el, s) { el.querySelectorAll(':scope > .srow').forEach(function (n) { n.remove(); }); if (s.status === 'error') { var e = document.createElement('div'); e.className = 'srow err'; e.textContent = 'This chart could not load its data.'; el.appendChild(e); } }
+  dash.draw('shares', function (el) {
+    var s = dash.data('shares'); if (s.status !== 'ok') return fail(el, s);
+    stack(el, s.data, function (r) { return r.metric; }, function (r) { return 'Total ' + window.m2fmt(+r.total); }, function (p) { return p; }, function () { return ''; });
+  });
+  dash.draw('components', function (el) {
+    var s = dash.data('components'); if (s.status !== 'ok') return fail(el, s);
+    var rows = s.data.slice().sort(function (a, b) { return b.lines - a.lines; });
+    stack(el, rows, function (r) { return r.component; }, function (r) { return window.m2fmt(+r.lines) + ' lines'; }, function (p) { return p + '_pct'; }, function (r, p) { return ' (' + window.m2fmt(+r[p]) + ' lines)'; });
+  });
+})();
+</script>
+
+<script>
+// Stacked column charts (weekly PRs, monthly lines)
+(function () {
+  function cols(el, id, xKey, xFmt, yFmt, label, tFmt) {
+    var s = dash.data(id);
+    d3.select(el).selectAll('svg').remove();
+    el.querySelectorAll(':scope > .err').forEach(function (n) { n.remove(); });
+    if (s.status !== 'ok') { if (s.status === 'error') { var e = document.createElement('div'); e.className = 'err'; e.textContent = 'This chart could not load its data.'; el.appendChild(e); } return; }
+    var rows = s.data, P = window.m2P, W = el.clientWidth || 340, H = 240;
+    var st = d3.stack().keys(P).value(function (d, k) { return +d[k] || 0; })(rows);
+    var max = d3.max(rows, function (d) { return d3.sum(P, function (k) { return +d[k] || 0; }); });
+    var y = d3.scaleLinear().domain([0, max]).nice().range([H - 24, 8]);
+    var svg = d3.select(el).insert('svg', '.tip').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', label);
+    var gy = svg.append('g').attr('class', 'axis gridl');
+    gy.call(d3.axisLeft(y).ticks(4).tickSize(-W).tickFormat(yFmt));
+    var ml = 8; gy.selectAll('text').each(function () { ml = Math.max(ml, this.getComputedTextLength() + 10); });
+    gy.attr('transform', 'translate(' + ml + ',0)').call(d3.axisLeft(y).ticks(4).tickSize(-(W - ml)).tickFormat(yFmt));
+    var x = d3.scaleBand().domain(rows.map(function (d) { return d[xKey]; })).range([ml, W - 22]).paddingInner(0.15);
+    var every = Math.max(1, Math.ceil(rows.length * 58 / (W - ml)));
+    svg.append('g').attr('class', 'axis').attr('transform', 'translate(0,' + (H - 24) + ')')
+      .call(d3.axisBottom(x).tickSize(0).tickPadding(6).tickValues(x.domain().filter(function (d, i) { return i % every === 0; })).tickFormat(tFmt || xFmt))
+      .select('.domain').remove();
+    var tip = window.m2tip(el);
+    svg.append('g').selectAll('g').data(st).join('g').style('fill', function (d, i) { return window.m2C(i); })
+      .selectAll('rect').data(function (d) { return d; }).join('rect')
+      .attr('x', function (d) { return x(d.data[xKey]); }).attr('width', x.bandwidth())
+      .attr('y', function (d) { return y(d[1]); }).attr('height', function (d) { return Math.max(0, y(d[0]) - y(d[1]) - (d[1] > d[0] ? 1 : 0)); })
+      .attr('rx', Math.min(3, x.bandwidth() / 4));
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', function (d) { return x(d[xKey]); }).attr('width', x.bandwidth()).attr('y', 0).attr('height', H - 24).style('fill', 'transparent')
+      .on('pointermove', function (ev, d) {
+        var t = d3.sum(P, function (k) { return +d[k] || 0; });
+        tip.show([xFmt(d[xKey]) + ' — total ' + yFmt(t)].concat(P.filter(function (k) { return +d[k]; }).map(function (k) { return k + ': ' + yFmt(+d[k]); })), ev);
+      })
+      .on('pointerleave', tip.hide);
+  }
+  var wk = d3.utcFormat('%-d %b');
+  dash.draw('weekly', function (el) { cols(el, 'weekly', 'week', function (v) { return 'Week of ' + wk(new Date(v + 'T00:00:00Z')); }, d3.format(','), 'Merged pull requests per week by person, August to December 2026', function (v) { return wk(new Date(v + 'T00:00:00Z')); }); });
+  dash.draw('monthly', function (el) { cols(el, 'monthly', 'month', function (v) { return d3.utcFormat('%b %Y')(new Date(v + '-01T00:00:00Z')); }, function (v) { return window.m2short(v); }, 'Lines of code, tests and migrations written per month by person'); });
+})();
+</script>
+
+<script>
+// Tables and stream lists
+(function () {
+  var f = window.m2fmt, p1 = d3.format('.1f');
+  function table(name, id, cols) {
+    dash.draw(name, function (tb) {
+      var s = dash.data(id); tb.replaceChildren();
+      if (s.status !== 'ok') { if (s.status === 'error') { var tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = cols.length; td.className = 'err'; td.textContent = 'This table could not load its data.'; } return; }
+      s.data.forEach(function (r) {
+        var tr = tb.insertRow();
+        cols.forEach(function (c) { var td = tr.insertCell(); var v = r[c[0]]; td.textContent = c[1] ? c[1](v) : (v == null ? '' : String(v)); });
+      });
+    });
+  }
+  var n = function (v) { return f(+v); }, pc = function (v) { return p1(+v); };
+  table('t-prs', 'people', [['person'], ['github'], ['prs_opened', n], ['prs_merged', n], ['prs_closed_unmerged', n], ['prs_open', n], ['merge_rate_pct', pc], ['agent_branch_prs', n], ['agent_branch_pct', pc], ['median_pr_lines', n], ['merges_performed', n], ['reviews_given', n], ['approvals_given', n], ['changes_requested', n], ['issues_opened', n], ['active_days', n], ['first_pr'], ['last_pr']]);
+  table('t-code', 'people', [['person'], ['code_lines_added', n], ['test_lines_added', n], ['migration_lines_added', n], ['doc_lines_added', n], ['test_share_pct', pc], ['lines_surviving', n], ['survival_pct', pc], ['code_surviving', n], ['tests_surviving', n], ['migrations_surviving', n], ['docs_surviving', n], ['test_cases_current', n], ['test_cases_added', n], ['migration_files_added', n]]);
+  table('t-branches', 'branches', [['person'], ['claude', n], ['codex', n], ['alex', n], ['lead', n], ['hristo', n], ['other', n]]);
+  dash.draw('streams', function (el) {
+    var s = dash.data('work'); el.replaceChildren();
+    if (s.status !== 'ok') { if (s.status === 'error') { var e = document.createElement('div'); e.className = 'err'; e.textContent = 'This list could not load its data.'; el.appendChild(e); } return; }
+    window.m2P.forEach(function (p) {
+      var items = s.data.filter(function (r) { return r.person === p; });
+      if (!items.length) return;
+      var box = document.createElement('div'), h = document.createElement('b'); h.textContent = p; box.appendChild(h);
+      var ol = document.createElement('ol');
+      items.forEach(function (r) { var li = document.createElement('li'); li.textContent = r.stream + ' — ' + r.merged_prs + ' PRs'; ol.appendChild(li); });
+      box.appendChild(ol); el.appendChild(box);
+    });
+  });
+})();
+</script>
+
+<p class="foot">Data read on 14 December 2026 from GitHub and the git history of <code>main</code>. Generated with Claude Code.</p>
+</div>
+<script>
+(function () {
+  dash._run();
+  var w = window.innerWidth, t;
+  window.addEventListener('resize', function () { if (window.innerWidth === w) return; w = window.innerWidth; clearTimeout(t); t = setTimeout(dash._run, 150); });
+})();
+</script>
+</body>
+</html>
