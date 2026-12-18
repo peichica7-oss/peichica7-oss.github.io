@@ -1,0 +1,1 @@
+var e=[{id:`blossom-raspberry`,name:`Blossom`,role:{bg:`Лидерът`,en:`The leader`}},{id:`bubbles-muskat-grape`,name:`Bubbles`,role:{bg:`Радостта`,en:`The joy`}},{id:`buttercup-mango-matcha`,name:`Buttercup`,role:{bg:`Боецът`,en:`The fighter`}}];export{e as t};
