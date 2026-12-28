@@ -1,0 +1,1 @@
+self.__BUILD_MANIFEST = {"__rewrites":{"beforeFiles":[{"source":"/katalog","destination":"/katalog.html"}],"afterFiles":[],"fallback":[]},"sortedPages":[]};self.__BUILD_MANIFEST_CB && self.__BUILD_MANIFEST_CB()
